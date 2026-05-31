@@ -1,0 +1,363 @@
+<p-toast />
+<p-confirmDialog />
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-brand">
+      <i class="pi pi-car"></i>
+      <span class="brand-name">VeículoApp</span>
+    </div>
+    <div class="topbar-sep"></div>
+    <span class="topbar-module">Gestão de Veículos</span>
+  </div>
+  <div class="topbar-right">
+    <div class="user-info">
+      <i class="pi pi-user-circle"></i>
+      <div class="user-details">
+        <span class="user-name">{{ email || 'Usuário' }}</span>
+        <span class="user-role" [class.admin]="isAdmin">{{ userRole }}</span>
+      </div>
+    </div>
+    <p-button
+      icon="pi pi-sign-out"
+      label="Sair"
+      severity="secondary"
+      [text]="true"
+      size="small"
+      (onClick)="logout()"
+      pTooltip="Sair do sistema"
+    />
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- PAGE TITLE -->
+  <div class="page-header">
+    <div class="page-title-block">
+      <h2>Veículos Cadastrados</h2>
+      <p>Consulte, cadastre e gerencie veículos do sistema</p>
+    </div>
+    <div class="page-actions">
+      <p-button
+        label="Relatório por Marca"
+        icon="pi pi-chart-pie"
+        severity="secondary"
+        (onClick)="abrirRelatorio()"
+        class="mr-2"
+      />
+      @if (isAdmin) {
+        <p-button
+          label="Novo Veículo"
+          icon="pi pi-plus"
+          (onClick)="novoVeiculo()"
+        />
+      }
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <p-panel header="Filtros de Pesquisa" [toggleable]="true" styleClass="filter-panel">
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label>Marca</label>
+        <input pInputText [(ngModel)]="filterMarca" placeholder="Ex: Toyota" class="w-full" (keyup.enter)="aplicarFiltros()" />
+      </div>
+      <div class="filter-field">
+        <label>Ano</label>
+        <p-select
+          [options]="anos"
+          [(ngModel)]="filterAno"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecione"
+          [showClear]="true"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="filter-field">
+        <label>Cor</label>
+        <p-select
+          [options]="cores"
+          [(ngModel)]="filterCor"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Selecione"
+          [showClear]="true"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="filter-field">
+        <label>Preço Mínimo (BRL)</label>
+        <p-inputNumber
+          [(ngModel)]="filterMinPreco"
+          mode="currency"
+          currency="BRL"
+          locale="pt-BR"
+          placeholder="R$ 0,00"
+          styleClass="w-full"
+        />
+      </div>
+      <div class="filter-field">
+        <label>Preço Máximo (BRL)</label>
+        <p-inputNumber
+          [(ngModel)]="filterMaxPreco"
+          mode="currency"
+          currency="BRL"
+          locale="pt-BR"
+          placeholder="R$ 0,00"
+          styleClass="w-full"
+        />
+      </div>
+    </div>
+    <div class="filter-actions">
+      <p-button label="Pesquisar" icon="pi pi-search" (onClick)="aplicarFiltros()" />
+      <p-button label="Limpar" icon="pi pi-times" severity="secondary" (onClick)="limparFiltros()" />
+    </div>
+  </p-panel>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-info">
+      <span>Total: <strong>{{ totalRecords }}</strong> veículo(s)</span>
+    </div>
+    <p-table
+      [value]="veiculos"
+      [lazy]="true"
+      [paginator]="true"
+      [rows]="filter.size || 10"
+      [totalRecords]="totalRecords"
+      [loading]="loading"
+      [rowsPerPageOptions]="[5, 10, 20, 50]"
+      [sortMode]="'single'"
+      (onLazyLoad)="onPageChange($event)"
+      (onSort)="onSort($event)"
+      styleClass="p-datatable-striped p-datatable-gridlines"
+      responsiveLayout="scroll"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="placa" style="width:110px">Placa <p-sortIcon field="placa"/></th>
+          <th pSortableColumn="marca">Marca <p-sortIcon field="marca"/></th>
+          <th pSortableColumn="modelo">Modelo <p-sortIcon field="modelo"/></th>
+          <th pSortableColumn="ano" style="width:80px">Ano <p-sortIcon field="ano"/></th>
+          <th style="width:90px">Cor</th>
+          <th pSortableColumn="precoEmReais" style="width:140px">Preço (BRL) <p-sortIcon field="precoEmReais"/></th>
+          <th pSortableColumn="precoUsd" style="width:130px">Preço (USD) <p-sortIcon field="precoUsd"/></th>
+          <th style="width:90px">Status</th>
+          @if (isAdmin) {
+            <th style="width:120px; text-align:center">Ações</th>
+          }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-v>
+        <tr>
+          <td><span class="placa-badge">{{ v.placa }}</span></td>
+          <td>{{ v.marca }}</td>
+          <td>{{ v.modelo }}</td>
+          <td>{{ v.ano }}</td>
+          <td>
+            <div class="cor-cell">
+              <span class="cor-dot" [style.background]="corHex(v.cor)"></span>
+              {{ v.cor }}
+            </div>
+          </td>
+          <td class="price-cell">{{ formatCurrency(v.precoEmReais) }}</td>
+          <td class="price-cell">
+            @if (v.precoUsd) {
+              {{ v.precoUsd | currency:'USD':'symbol':'1.2-2' }}
+            } @else {
+              <span class="text-muted">-</span>
+            }
+          </td>
+          <td>
+            <p-tag
+              [value]="v.ativo === false ? 'Inativo' : 'Ativo'"
+              [severity]="corTag(v.ativo)"
+            />
+          </td>
+          @if (isAdmin) {
+            <td class="action-cell">
+              <p-button
+                icon="pi pi-pencil"
+                [text]="true"
+                size="small"
+                pTooltip="Editar"
+                (onClick)="editarVeiculo(v)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                [text]="true"
+                severity="danger"
+                size="small"
+                pTooltip="Remover"
+                (onClick)="confirmarRemocao(v)"
+              />
+            </td>
+          }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [colSpan]="isAdmin ? 9 : 8" class="empty-table">
+            <div class="empty-state">
+              <i class="pi pi-car"></i>
+              <p>Nenhum veículo encontrado</p>
+              <small>Tente ajustar os filtros de pesquisa</small>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="loadingbody">
+        <tr *ngFor="let i of [1,2,3,4,5]">
+          <td *ngFor="let j of [1,2,3,4,5,6,7,8]"><p-skeleton /></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</main>
+
+<!-- DIALOG FORM VEÍCULO -->
+<p-dialog
+  [(visible)]="showDialog"
+  [header]="editMode ? 'Editar Veículo' : 'Novo Veículo'"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [draggable]="false"
+  styleClass="veiculo-dialog"
+>
+  <div class="form-grid">
+    <div class="form-field required">
+      <label>Placa <span>*</span></label>
+      <input pInputText [(ngModel)]="veiculoForm.placa" placeholder="ABC-1234" class="w-full" maxlength="8" />
+    </div>
+    <div class="form-field required">
+      <label>Marca <span>*</span></label>
+      <input pInputText [(ngModel)]="veiculoForm.marca" placeholder="Ex: Toyota" class="w-full" />
+    </div>
+    <div class="form-field required">
+      <label>Modelo <span>*</span></label>
+      <input pInputText [(ngModel)]="veiculoForm.modelo" placeholder="Ex: Corolla" class="w-full" />
+    </div>
+    <div class="form-field">
+      <label>Ano</label>
+      <p-select
+        [options]="anos"
+        [(ngModel)]="veiculoForm.ano"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="form-field">
+      <label>Cor</label>
+      <p-select
+        [options]="cores"
+        [(ngModel)]="veiculoForm.cor"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Selecione"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="form-field">
+      <label>Preço (BRL)</label>
+      <p-inputNumber
+        [(ngModel)]="veiculoForm.precoEmReais"
+        mode="currency"
+        currency="BRL"
+        locale="pt-BR"
+        styleClass="w-full"
+      />
+    </div>
+    <div class="form-field full-width">
+      <label>Descrição</label>
+      <input pInputText [(ngModel)]="veiculoForm.descricao" placeholder="Observações adicionais" class="w-full" />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" icon="pi pi-times" severity="secondary" (onClick)="showDialog = false" />
+    <p-button
+      [label]="editMode ? 'Atualizar' : 'Salvar'"
+      icon="pi pi-check"
+      [loading]="savingVeiculo"
+      (onClick)="salvarVeiculo()"
+    />
+  </ng-template>
+</p-dialog>
+
+<!-- DIALOG RELATÓRIO -->
+<p-dialog
+  [(visible)]="showRelatorio"
+  header="Relatório de Veículos por Marca"
+  [modal]="true"
+  [style]="{ width: '750px' }"
+  [draggable]="false"
+  styleClass="relatorio-dialog"
+>
+  @if (loadingRelatorio) {
+    <div class="relatorio-loading">
+      <p-skeleton height="300px" />
+      <p-skeleton height="40px" styleClass="mt-3" />
+    </div>
+  } @else {
+    <div class="relatorio-content">
+      <div class="relatorio-summary">
+        <div class="summary-card">
+          <span class="summary-value">{{ relatorioData.length }}</span>
+          <span class="summary-label">Marcas</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-value">{{ totalPorMarca() }}</span>
+          <span class="summary-label">Total de Veículos</span>
+        </div>
+      </div>
+
+      @if (chartData) {
+        <div class="chart-container">
+          <p-chart type="pie" [data]="chartData" [options]="chartOptions" height="300px" />
+        </div>
+      }
+
+      <p-divider />
+
+      <p-table [value]="relatorioData" styleClass="p-datatable-sm p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Marca</th>
+            <th style="width:160px;text-align:right">Quantidade</th>
+            <th style="width:140px;text-align:right">% do Total</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-r>
+          <tr>
+            <td><strong>{{ r.marca }}</strong></td>
+            <td style="text-align:right">{{ r.quantidade }}</td>
+            <td style="text-align:right">
+              {{ totalPorMarca() > 0 ? ((r.quantidade / totalPorMarca()) * 100 | number:'1.1-1') + '%' : '-' }}
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="footer">
+          <tr>
+            <td><strong>TOTAL</strong></td>
+            <td style="text-align:right"><strong>{{ totalPorMarca() }}</strong></td>
+            <td style="text-align:right"><strong>100%</strong></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <p-button label="Fechar" icon="pi pi-times" severity="secondary" (onClick)="showRelatorio = false" />
+  </ng-template>
+</p-dialog>

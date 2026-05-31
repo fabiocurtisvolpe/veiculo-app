@@ -1,1 +1,107 @@
-/* You can add global styles to this file, and also import other style files */
+@import "primeicons/primeicons.css";
+@import "primeflex/primeflex.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  background: #f4f6f9;
+  color: #1f2937;
+}
+
+/* PrimeNG overrides - Office style */
+.p-datatable .p-datatable-thead > tr > th {
+  background: #1a3a5c !important;
+  color: #ffffff !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 0.65rem 0.75rem;
+  border-color: #24527f !important;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  font-size: 0.875rem;
+  &:hover {
+    background: #eef3f9 !important;
+  }
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  padding: 0.55rem 0.75rem;
+  border-color: #e5e7eb !important;
+}
+
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+.p-datatable .p-paginator {
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+  padding: 0.5rem;
+}
+
+.p-button {
+  font-size: 0.875rem;
+}
+
+.p-button:not(.p-button-text):not(.p-button-outlined):not(.p-button-secondary) {
+  background: #1a3a5c;
+  border-color: #1a3a5c;
+  &:hover {
+    background: #0d2340 !important;
+    border-color: #0d2340 !important;
+  }
+}
+
+.p-dialog .p-dialog-header {
+  background: #1a3a5c;
+  color: #fff;
+  padding: 0.9rem 1.25rem;
+
+  .p-dialog-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .p-dialog-header-icon {
+    color: rgba(255,255,255,0.7) !important;
+    &:hover {
+      color: #fff !important;
+      background: rgba(255,255,255,0.1) !important;
+    }
+  }
+}
+
+.p-dialog .p-dialog-content {
+  padding: 1.25rem;
+}
+
+.p-dialog .p-dialog-footer {
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.p-inputtext, .p-dropdown, .p-inputnumber .p-inputtext {
+  font-size: 0.875rem;
+  border-color: #d1d5db;
+  border-radius: 4px;
+  &:focus {
+    border-color: #1a3a5c;
+    box-shadow: 0 0 0 2px rgba(26, 58, 92, 0.12);
+  }
+}
+
+.p-toast {
+  top: 70px !important;
+}

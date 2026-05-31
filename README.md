@@ -1,59 +1,143 @@
-# VeiculoApp
+# VeículoApp — Frontend Angular 21
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.13.
+Interface web para o sistema de gestão de veículos **Tinnova**, construída com **Angular 21** e **PrimeNG 18** (tema Aura).
 
-## Development server
+---
 
-To start a local development server, run:
+## Pré-requisitos
 
-```bash
-ng serve
-```
+| Ferramenta  | Versão mínima |
+|-------------|--------------|
+| Node.js     | 20.x         |
+| npm         | 9.x          |
+| Angular CLI | 21.x         |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Instalação
 
 ```bash
-ng generate --help
+git clone https://github.com/fabiocurtisvolpe/veiculos-api
+cd veiculo-app
+npm install
 ```
 
-## Building
+---
 
-To build the project run:
+## Modos de execução
+
+### Com backend real (Java Spring Boot)
 
 ```bash
-ng build
+npm start
 ```
+Proxy redireciona `/api/*` → `http://localhost:8080/api/*`
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### Modo Mock (sem backend)
 
 ```bash
-ng test
+npm run start:mock
 ```
 
-## Running end-to-end tests
+| Usuário | Senha    | Perfil |
+|---------|----------|--------|
+| admin   | admin123 | ADMIN  |
+| user    | user123  | USER   |
 
-For end-to-end (e2e) testing, run:
+---
+
+## Build de produção
 
 ```bash
-ng e2e
+npm run build:prod
+```
+Artefato gerado em `dist/veiculo-app/browser/`.
+
+---
+
+## Estrutura
+
+```
+src/
+├── app/
+│   ├── core/
+│   │   ├── guards/auth.guard.ts
+│   │   ├── interceptors/auth.interceptor.ts
+│   │   ├── models/veiculo.model.ts
+│   │   └── services/
+│   │       ├── auth.service.ts
+│   │       ├── veiculo.service.ts
+│   │       ├── mock-auth.service.ts
+│   │       └── mock-veiculo.service.ts
+│   ├── features/
+│   │   ├── login/
+│   │   └── veiculos/
+│   ├── app.config.ts
+│   ├── app.config.mock.ts
+│   └── app.routes.ts
+├── environments/
+│   ├── environment.ts
+│   ├── environment.mock.ts
+│   └── environment.prod.ts
+└── main.ts
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+## Telas
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### Login
+- Autenticação JWT (OAuth2 Bearer Token)
+- Layout responsivo com painel de marca e formulário
+
+### Listagem de Veículos
+- Filtros: marca, ano, cor, faixa de preço
+- Tabela paginada e ordenável (lazy load)
+- Status Ativo/Inativo com tag colorida
+- CRUD completo visível apenas para perfil ADMIN
+
+### Relatório por Marca (modal)
+- Gráfico de pizza por marca
+- Tabela com quantidade e percentual
+- Totalizadores em cards
+
+---
+
+## Segurança (Frontend)
+
+| Ação              | USER | ADMIN |
+|-------------------|------|-------|
+| Listar/Filtrar    | ✅   | ✅    |
+| Ver relatório     | ✅   | ✅    |
+| Cadastrar/Editar  | ❌   | ✅    |
+| Remover           | ❌   | ✅    |
+
+Perfil extraído do payload JWT. `AuthGuard` protege `/veiculos`. `AuthInterceptor` injeta Bearer token.
+
+---
+
+## Endpoints consumidos
+
+| Método | Endpoint                         |
+|--------|----------------------------------|
+| POST   | `/auth/token`                    |
+| GET    | `/veiculos`                      |
+| GET    | `/veiculos/{id}`                 |
+| POST   | `/veiculos`                      |
+| PUT    | `/veiculos/{id}`                 |
+| PATCH  | `/veiculos/{id}`                 |
+| DELETE | `/veiculos/{id}`                 |
+| GET    | `/veiculos/relatorios/por-marca` |
+
+---
+
+## Tecnologias
+
+| Biblioteca | Uso                        |
+|------------|----------------------------|
+| Angular 21 | Framework principal        |
+| PrimeNG 18 | Componentes UI (Tema Aura) |
+| PrimeFlex  | Utilitários CSS            |
+| Chart.js 4 | Gráfico de pizza           |
+| RxJS 7     | Reatividade                |
+
